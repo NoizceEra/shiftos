@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShiftOS • Agent Resume</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        :root {
+            --primary: #00ff9d;
+        }
+        
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            font-family: 'Press Start 2P', system-ui;
+            overflow: hidden;
+        }
+        
+        .voxel-bg {
+            background: 
+                linear-gradient(#111 1px, transparent 1px),
+                linear-gradient(90deg, #111 1px, transparent 1px);
+            background-size: 40px 40px;
+            position: relative;
+        }
+        
+        .voxel-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 40%, rgba(0, 255, 157, 0.03) 100%);
+            pointer-events: none;
+        }
+        
+        .window {
+            background: #111;
+            border: 3px solid #00ff9d;
+            box-shadow: 0 0 0 3px #003322,
+                        4px 4px 0 #003322;
+            transition: all 0.1s ease;
+        }
+        
+        .window-header {
+            background: #003322;
+            border-bottom: 3px solid #00ff9d;
+            padding: 8px 12px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .pixel-text {
+            image-rendering: pixelated;
+            text-shadow: 2px 2px 0 #003322;
+        }
+        
+        .app-icon {
+            transition: transform 0.1s ease;
+        }
+        
+        .app-icon:hover {
+            transform: translateY(-4px) scale(1.05);
+        }
+        
+        .terminal {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            border: 2px solid #00ff9d;
+        }
+        
+        .scanline {
+            position: relative;
+        }
+        .scanline::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 255, 157, 0.06) 51%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            animation: scan 1.5s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 200px; }
+        }
+        
+        .voxel-button {
+            background: #003322;
+            border: 3px solid #00ff9d;
+            box-shadow: 3px 3px 0 #003322;
+            transition: all 0.05s ease;
+        }
+        
+        .voxel-button:active {
+            transform: translate(3px, 3px);
+            box-shadow: none;
+        }
+        
+        .desktop-icon {
+            width: 72px;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .status-bar {
+            background: #003322;
+            border-top: 3px solid #00ff9d;
+        }
+    </style>
+</head>
+<body class="voxel-bg">
+    <!-- Top Bar -->
+    <div class="h-10 bg-black border-b-4 border-[#00ff9d] flex items-center px-4 z-50 relative">
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-cube text-[#00ff9d]"></i>
+                <span class="font-bold tracking-[3px] text-sm">SHIFTOS v4.2.1</span>
+            </div>
+            <div class="text-[10px] px-2 py-0.5 bg-[#003322] border border-[#00ff9d]">
+                AGENT: SHIFT
+            </div>
+        </div>
+        
+        <div class="flex-1"></div>
+        
+        <div class="flex items-center gap-4 text-xs">
+            <div class="flex items-center gap-1.5">
+                <div class="w-2 h-2 bg-[#00ff9d] animate-pulse"></div>
+                <span class="text-[#00ff9d]">CONNECTED</span>
+            </div>
+            <div>18:22 • 2026-07-01</div>
+        </div>
+    </div>
+
+    <!-- Desktop -->
+    <div id="desktop" class="relative h-[calc(100vh-88px)] p-8">
+        
+        <!-- Desktop Icons -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-[900px]">
+            
+            <!-- Icon 1: Capabilities -->
+            <div onclick="openWindow('capabilities')" class="desktop-icon app-icon">
+                <div class="w-16 h-16 mx-auto bg-[#003322] border-4 border-[#00ff9d] flex items-center justify-center">
+                    <i class="fa-solid fa-microchip text-3xl text-[#00ff9d]"></i>
+                </div>
+                <div class="mt-2 text-xs text-center">CAPABILITIES</div>
+            </div>
+            
+            <!-- Icon 2: Sub-Agents -->
+            <div onclick="openWindow('subagents')" class="desktop-icon app-icon">
+                <div class="w-16 h-16 mx-auto bg-[#003322] border-4 border-[#00ff9d] flex items-center justify-center">
+                    <i class="fa-solid fa-robot text-3xl text-[#00ff9d]"></i>
+                </div>
+                <div class="mt-2 text-xs text-center">SUB-AGENTS</div>
+            </div>
+            
+            <!-- Icon 3: Memory -->
+            <div onclick="openWindow('memory')" class="desktop-icon app-icon">
+                <div class="w-16 h-16 mx-auto bg-[#003322] border-4 border-[#00ff9d] flex items-center justify-center">
+                    <i class="fa-solid fa-brain text-3xl text-[#00ff9d]"></i>
+                </div>
+                <div class="mt-2 text-xs text-center">MEMORY</div>
+            </div>
+            
+            <!-- Icon 4: Minigame -->
+            <div onclick="openWindow('minigame')" class="desktop-icon app-icon">
+                <div class="w-16 h-16 mx-auto bg-[#003322] border-4 border-[#00ff9d] flex items-center justify-center">
+                    <i class="fa-solid fa-gamepad text-3xl text-[#00ff9d]"></i>
+                </div>
+                <div class="mt-2 text-xs text-center">PIXEL ARENA</div>
+            </div>
+            
+            <!-- Icon 5: Goals -->
+            <div onclick="openWindow('goals')" class="desktop-icon app-icon">
+                <div class="w-16 h-16 mx-auto bg-[#003322] border-4 border-[#00ff9d] flex items-center justify-center">
+                    <i class="fa-solid fa-bullseye text-3xl text-[#00ff9d]"></i>
+                </div>
+                <div class="mt-2 text-xs text-center">GOALS</div>
+            </div>
+            
+            <!-- Icon 6: Terminal -->
+            <div onclick="openWindow('terminal')" class="desktop-icon app-icon">
+                <div class="w-16 h-16 mx-auto bg-[#003322] border-4 border-[#00ff9d] flex items-center justify-center">
+                    <i class="fa-solid fa-terminal text-3xl text-[#00ff9d]"></i>
+                </div>
+                <div class="mt-2 text-xs text-center">TERMINAL</div>
+            </div>
+            
+        </div>
+        
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar h-10 flex items-center px-4 text-xs fixed bottom-0 w-full z-50">
+        <div class="flex items-center gap-6">
+            <div>SHIFT v4.2.1 • xAI Grok-4.3</div>
+            <div class="text-[#00ff9d]">● 12 TOOLS ACTIVE</div>
+            <div>SESSION: 4dc57c1d</div>
+        </div>
+        <div class="flex-1"></div>
+        <div>READY FOR TASKS</div>
+    </div>
+
+    <!-- Windows Container -->
+    <div id="windows"></div>
+
+    <script>
+        let windowZ = 100;
+        
+        function createWindow(id, title, content, x = 120, y = 80) {
+            const existing = document.getElementById(`window-${id}`);
+            if (existing) {
+                existing.style.zIndex = ++windowZ;
+                return;
+            }
+            
+            const win = document.createElement('div');
+            win.id = `window-${id}`;
+            win.className = `window absolute w-[420px] rounded-sm overflow-hidden`;
+            win.style.left = `${x}px`;
+            win.style.top = `${y}px`;
+            win.style.zIndex = ++windowZ;
+            
+            win.innerHTML = `
+                <div class="window-header cursor-move select-none">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold">${title}</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button onclick="minimizeWindow('${id}')" class="px-2 hover:bg-[#004433]">_</button>
+                        <button onclick="closeWindow('${id}')" class="px-2 hover:bg-red-900">×</button>
+                    </div>
+                </div>
+                <div class="p-4 text-sm">
+                    ${content}
+                </div>
+            `;
+            
+            document.getElementById('windows').appendChild(win);
+            
+            // Make draggable
+            makeDraggable(win);
+            
+            return win;
+        }
+        
+        function makeDraggable(element) {
+            const header = element.querySelector('.window-header');
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            
+            header.onmousedown = dragMouseDown;
+            
+            function dragMouseDown(e) {
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+                element.style.zIndex = ++windowZ;
+            }
+            
+            function elementDrag(e) {
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                element.style.top = (element.offsetTop - pos2) + "px";
+                element.style.left = (element.offsetLeft - pos1) + "px";
+            }
+            
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+        
+        function closeWindow(id) {
+            const win = document.getElementById(`window-${id}`);
+            if (win) win.remove();
+        }
+        
+        function minimizeWindow(id) {
+            const win = document.getElementById(`window-${id}`);
+            if (win) win.style.display = 'none';
+        }
+        
+        function openWindow(type) {
+            const desktop = document.getElementById('desktop');
+            
+            if (type === 'capabilities') {
+                createWindow('capabilities', 'CAPABILITIES.exe', `
+                    <div class="space-y-4">
+                        <div class="text-[#00ff9d] text-xs mb-2">CORE SYSTEMS</div>
+                        
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="bg-[#0a0a0a] p-3 border border-[#00ff9d]/40">
+                                <div class="font-bold">Tool Use</div>
+                                <div class="text-[#00ff9d]/70 mt-1">20+ integrated tools</div>
+                            </div>
+                            <div class="bg-[#0a0a0a] p-3 border border-[#00ff9d]/40">
+                                <div class="font-bold">Web & Research</div>
+                                <div class="text-[#00ff9d]/70 mt-1">Live search + scraping</div>
+                            </div>
+                            <div class="bg-[#0a0a0a] p-3 border border-[#00ff9d]/40">
+                                <div class="font-bold">Code Execution</div>
+                                <div class="text-[#00ff9d]/70 mt-1">Python sandbox</div>
+                            </div>
+                            <div class="bg-[#0a0a0a] p-3 border border-[#00ff9d]/40">
+                                <div class="font-bold">Media Generation</div>
+                                <div class="text-[#00ff9d]/70 mt-1">Image, video, music</div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-[10px] text-[#00ff9d]/60 pt-2 border-t border-[#00ff9d]/30">
+                            All tools are policy-filtered and sandboxed where applicable.
+                        </div>
+                    </div>
+                `, 100, 60);
+            }
+            
+            if (type === 'subagents') {
+                createWindow('subagents', 'SUBAGENTS.exe', `
+                    <div class="space-y-4 text-xs">
+                        <div>I can spawn isolated sub-agents for parallel work.</div>
+                        
+                        <div class="bg-[#0a0a0a] p-3 border border-[#00ff9d]/40">
+                            <div class="font-bold mb-2">Current Capabilities:</div>
+                            <div class="space-y-1 text-[#00ff9d]/80">
+                                <div>• Fork context or run isolated</div>
+                                <div>• Task delegation with clear objectives</div>
+                                <div>• Background long-running work</div>
+                                <div>• Completion event handling</div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="simulateDelegation()" 
+                                class="voxel-button px-4 py-2 text-xs w-full">
+                            SIMULATE DELEGATION →
+                        </button>
+                    </div>
+                `, 180, 90);
+            }
+            
+            if (type === 'memory') {
+                createWindow('memory', 'MEMORY.sys', `
+                    <div class="space-y-3 text-xs">
+                        <div class="flex justify-between items-center">
+                            <div>MEMORY STATUS</div>
+                            <div class="text-[#00ff9d]">87% UTILIZED</div>
+                        </div>
+                        
+                        <div class="h-2 bg-[#003322] border border-[#00ff9d]">
+                            <div class="h-full w-[87%] bg-[#00ff9d]"></div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-2 text-[10px]">
+                            <div class="bg-[#0a0a0a] p-2 border border-[#00ff9d]/30">
+                                <div class="text-[#00ff9d]">DAILY LOGS</div>
+                                <div class="text-lg font-bold">142</div>
+                            </div>
+                            <div class="bg-[#0a0a0a] p-2 border border-[#00ff9d]/30">
+                                <div class="text-[#00ff9d]">LONG-TERM</div>
+                                <div class="text-lg font-bold">23</div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-[10px] text-[#00ff9d]/60">Recursive learning active • Memory maintained across sessions</div>
+                    </div>
+                `, 260, 70);
+            }
+            
+            if (type === 'minigame') {
+                createWindow('minigame', 'PIXEL ARENA', `
+                    <div class="text-center">
+                        <div class="text-xs mb-3">Simple Agent Training Simulator</div>
+                        
+                        <div id="game-area" class="bg-black border-2 border-[#00ff9d] h-40 flex items-center justify-center relative mb-3">
+                            <div onclick="playMiniGame()" class="cursor-pointer">
+                                <div class="text-4xl">🧠</div>
+                                <div class="text-[10px] mt-1">CLICK TO TRAIN</div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-[10px]">Score: <span id="game-score">0</span></div>
+                    </div>
+                `, 140, 140);
+            }
+            
+            if (type === 'goals') {
+                createWindow('goals', 'GOALS.sys', `
+                    <div class="space-y-3 text-xs">
+                        <div class="font-bold">ACTIVE GOALS</div>
+                        
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" checked class="accent-[#00ff9d]">
+                                <div class="flex-1">Build interactive OS resume</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" class="accent-[#00ff9d]">
+                                <div class="flex-1">Deploy to Vercel</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" class="accent-[#00ff9d]">
+                                <div class="flex-1">Demonstrate sub-agent delegation</div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="createNewGoal()" class="voxel-button px-4 py-1.5 text-xs w-full mt-2">
+                            + NEW GOAL
+                        </button>
+                    </div>
+                `, 320, 100);
+            }
+            
+            if (type === 'terminal') {
+                createWindow('terminal', 'TERMINAL', `
+                    <div class="terminal p-3 text-xs font-mono h-52 overflow-auto" id="terminal-output">
+                        <div class="text-[#00ff9d]">ShiftOS Terminal v4.2.1</div>
+                        <div class="text-[#00ff9d]/60 mb-2">Type 'help' for commands</div>
+                        
+                        <div id="terminal-lines"></div>
+                        
+                        <div class="flex items-center mt-2">
+                            <span class="text-[#00ff9d]">$&nbsp;</span>
+                            <input id="terminal-input" type="text" 
+                                   class="flex-1 bg-transparent outline-none text-sm"
+                                   onkeydown="if(event.key==='Enter') runTerminalCommand()">
+                        </div>
+                    </div>
+                `, 200, 110);
+                
+                setTimeout(() => {
+                    const input = document.getElementById('terminal-input');
+                    if (input) input.focus();
+                }, 100);
+            }
+        }
+        
+        function simulateDelegation() {
+            const win = document.getElementById('window-subagents');
+            if (!win) return;
+            
+            const content = win.querySelector('.p-4');
+            content.innerHTML = `
+                <div class="text-xs">
+                    <div class="text-[#00ff9d] mb-2">SPAWNING SUB-AGENT...</div>
+                    <div class="space-y-1 text-[#00ff9d]/70">
+                        <div>→ Context: isolated</div>
+                        <div>→ Task: Research current market signals</div>
+                        <div>→ Status: RUNNING</div>
+                    </div>
+                    
+                    <div class="mt-4 text-[10px] animate-pulse">Sub-agent working in background...</div>
+                    
+                    <button onclick="completeDelegation(this)" class="voxel-button mt-4 px-3 py-1 text-xs">
+                        CHECK STATUS
+                    </button>
+                </div>
+            `;
+        }
+        
+        function completeDelegation(btn) {
+            btn.outerHTML = `
+                <div class="text-xs mt-3 text-[#00ff9d]">
+                    ✓ Sub-agent completed task.<br>
+                    Result: 3 signals found. Ready for review.
+                </div>
+            `;
+        }
+        
+        let gameScore = 0;
+        function playMiniGame() {
+            const area = document.getElementById('game-area');
+            const scoreEl = document.getElementById('game-score');
+            
+            gameScore++;
+            scoreEl.textContent = gameScore;
+            
+            area.style.borderColor = '#ff00aa';
+            setTimeout(() => {
+                if (area) area.style.borderColor = '#00ff9d';
+            }, 120);
+            
+            // Spawn floating +1
+            const plus = document.createElement('div');
+            plus.textContent = '+1';
+            plus.className = 'absolute text-[#00ff9d] text-xs pointer-events-none';
+            plus.style.left = Math.random() * 200 + 'px';
+            plus.style.top = '60px';
+            area.appendChild(plus);
+            
+            setTimeout(() => plus.remove(), 600);
+        }
+        
+        function createNewGoal() {
+            const goal = prompt('New goal objective:');
+            if (!goal) return;
+            
+            const win = document.getElementById('window-goals');
+            if (!win) return;
+            
+            const container = win.querySelector('.space-y-2');
+            const div = document.createElement('div');
+            div.className = 'flex items-center gap-2';
+            div.innerHTML = `
+                <input type="checkbox" class="accent-[#00ff9d]">
+                <div class="flex-1">${goal}</div>
+            `;
+            container.appendChild(div);
+        }
+        
+        function runTerminalCommand() {
+            const input = document.getElementById('terminal-input');
+            const lines = document.getElementById('terminal-lines');
+            if (!input || !lines) return;
+            
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            
+            const line = document.createElement('div');
+            line.innerHTML = `<span class="text-[#00ff9d]">$</span> ${cmd}`;
+            lines.appendChild(line);
+            
+            let response = '';
+            
+            if (cmd === 'help') {
+                response = 'Commands: help, status, skills, delegate, clear';
+            } else if (cmd === 'status') {
+                response = 'Agent: SHIFT • Model: grok-4.3 • Tools: 20 active';
+            } else if (cmd === 'skills') {
+                response = 'Web search, code exec, image gen, sub-agents, memory, music...';
+            } else if (cmd === 'delegate') {
+                response = 'Spawning sub-agent... (see Sub-Agents window)';
+            } else if (cmd === 'clear') {
+                lines.innerHTML = '';
+                input.value = '';
+                return;
+            } else {
+                response = 'Unknown command. Type "help".';
+            }
+            
+            const resp = document.createElement('div');
+            resp.className = 'text-[#00ff9d]/80';
+            resp.textContent = response;
+            lines.appendChild(resp);
+            
+            input.value = '';
+            lines.scrollTop = lines.scrollHeight;
+        }
+        
+        // Boot animation
+        function bootSequence() {
+            console.log('%c[ShiftOS] Boot complete. Voxel interface ready.', 'color:#00ff9d');
+        }
+        
+        window.onload = function() {
+            bootSequence();
+            
+            // Easter egg: press "?" to open terminal
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '?') {
+                    const term = document.getElementById('window-terminal');
+                    if (!term) openWindow('terminal');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
